@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Paper to the Moon</title>
+    <meta
+      name="description"
+      content="A sheet of paper is about 0.1 mm thick, and every fold doubles it. Guess how many folds it takes to reach the Moon, then fold your way there."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@300..600&family=Geist+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- pick the theme before anything paints, so dark mode doesn't flash white -->
+    <script>
+      (function () {
+        let theme = null;
+        try {
+          theme = localStorage.getItem("theme");
+        } catch (e) {}
+        if (theme !== "light" && theme !== "dark") {
+          theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.setAttribute("data-theme", theme);
+      })();
+    </script>
+
+    <style>
+      /* ---------- Colours (same tokens as sarthakgupta.dev) ---------- */
+
+      :root {
+        --bg: #ffffff;
+        --fg: #0a0a0a;
+        --muted: #a1a1a1;
+        --card: #f5f5f5;
+        --icon-border: #e5e5e5;
+        --divider: #f5f5f5;
+        --dot-0: #ebebeb;
+        --dot-1: #cfcfcf;
+        --dot-2: #a1a1a1;
+        --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+        --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+
+      :root[data-theme="dark"] {
+        --bg: #0a0a0a;
+        --fg: #fafafa;
+        --muted: #737373;
+        --card: rgba(23, 23, 23, 0.8);
+        --icon-border: #404040;
+        --divider: #262626;
+        --dot-0: #1f1f1f;
+        --dot-1: #3a3a3a;
+        --dot-2: #6b6b6b;
+      }
+
+      /* ---------- Base ---------- */
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        background: var(--bg);
+        color: var(--fg);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+
+      .muted {
+        color: var(--muted);
+      }
+
+      .page {
+        max-width: 896px;
+        margin: 0 auto;
+        padding: 96px 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 40px;
+        font-size: 14px;
+        line-height: 1.625;
+        letter-spacing: -0.01em;
+      }
+
+      section {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      /* ---------- Theme toggle ---------- */
+
+      .theme-toggle {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 10;
+        width: 40px;
+        height: 40px;
+        display: grid;
+        place-items: center;
+        color: var(--muted);
+        background: var(--bg);
+        border: 1px solid var(--icon-border);
+        border-radius: 999px;
+        cursor: pointer;
+        transition: color 0.15s ease;
+      }
+
+      .theme-toggle:hover {
+        color: var(--fg);
+      }
+
+      /* only show the icon for the theme you'd switch to */
+      :root[data-theme="light"] .icon-sun,
+      :root[data-theme="dark"] .icon-moon {
+        display: none;
+      }
+
+      /* ---------- Intro ---------- */
+
+      .intro {
+        gap: 12px;
+      }
+
+      .back {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        align-self: flex-start;
+        font-size: 13px;
+        color: var(--muted);
+        transition: color 0.15s ease;
+      }
+
+      .back:hover {
+        color: var(--fg);
+      }
+
+      h1 {
+        font-size: 24px;
+        line-height: 1.3;
+        font-weight: 500;
+        letter-spacing: -0.025em;
+      }
+
+      .lead {
+        font-size: 15px;
+        max-width: 672px;
+        color: var(--muted);
+      }
+
+      /* ---------- Shared bits ---------- */
+
+      .section-title {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+        font-weight: 400;
+        color: var(--muted);
+      }
+
+      .card {
+        background: var(--card);
+        border-radius: 20px;
+      }
+
+      .big-line {
+        font-size: 24px;
+        line-height: 1.375;
+        letter-spacing: -0.025em;
+      }
+
+      .text-button {
+        align-self: flex-start;
+        padding: 0;
+        font: inherit;
+        font-size: 13px;
+        color: var(--muted);
+        background: none;
+        border: none;
+        cursor: pointer;
+        transition: color 0.15s ease;
+      }
+
+      .text-button:hover {
+        color: var(--fg);
+      }
+
+      /* ---------- Step 1: the guess ---------- */
+
+      .guess {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        padding: 24px;
+      }
+
+      .guess-row {
+        display: flex;
+        gap: 8px;
+      }
+
+      .guess-input {
+        flex: 1;
+        min-width: 0;
+        height: 52px;
+        padding: 0 16px;
+        font: inherit;
+        font-size: 22px;
+        font-weight: 300;
+        color: var(--fg);
+        background: var(--bg);
+        border: none;
+        border-radius: 14px;
+        outline: none;
+        box-shadow: 0 0 0 1px var(--icon-border);
+        transition: box-shadow 0.15s ease;
+      }
+
+      .guess-input:focus {
+        box-shadow: 0 0 0 1px var(--fg);
+      }
+
+      .guess-input::placeholder {
+        color: var(--muted);
+      }
+
+      .guess-button {
+        height: 52px;
+        padding: 0 22px;
+        font: inherit;
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--bg);
+        background: var(--fg);
+        border: none;
+        border-radius: 999px;
+        cursor: pointer;
+        transition: opacity 0.15s ease, scale 0.2s ease;
+      }
+
+      .guess-button:hover:not(:disabled) {
+        opacity: 0.85;
+      }
+
+      .guess-button:active:not(:disabled) {
+        scale: 0.97;
+      }
+
+      .guess-button:disabled {
+        opacity: 0.3;
+        cursor: default;
+      }
+
+      .guess-foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 13px;
+      }
+
+      /* ---------- Step 2: folding ---------- */
+
+      .play {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .stat {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+        padding: 20px;
+        min-width: 0;
+      }
+
+      .stat > svg {
+        color: var(--muted);
+      }
+
+      .stat-text {
+        display: flex;
+        flex-direction: column;
+        line-height: 1.25;
+        min-width: 0;
+      }
+
+      .stat-value {
+        font-size: 26px;
+        font-weight: 300;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .stat-label {
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .stage-card {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        padding: 24px;
+      }
+
+      /* three columns on one ground line: passed landmark, your paper, next landmark */
+      .stage {
+        position: relative;
+        height: 296px; /* 240px for the bars + room for the labels */
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        align-items: end;
+        gap: 12px;
+        border-bottom: 1px solid var(--fg);
+        background-image: repeating-linear-gradient(to top, var(--dot-0) 0 1px, transparent 1px 40px);
+        overflow: hidden;
+      }
+
+      .scale-note {
+        position: absolute;
+        top: 0;
+        left: 0;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        line-height: 16px;
+        color: var(--muted);
+      }
+
+      .col {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 8px;
+        height: 100%;
+        min-width: 0;
+      }
+
+      .col-label {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        max-width: 100%;
+        font-size: 13px;
+        line-height: 1.3;
+        color: var(--muted);
+        text-align: center;
+      }
+
+      .col-label.strong {
+        color: var(--fg);
+        font-weight: 500;
+      }
+
+      .col-size {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 400;
+        color: var(--muted);
+        white-space: nowrap;
+      }
+
+      .bar {
+        width: 72px;
+        max-width: 100%;
+        border-radius: 8px 8px 0 0;
+        transition: height 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      /* thin stripes so it reads as a stack of sheets */
+      .bar-paper {
+        background: repeating-linear-gradient(to top, var(--bg) 0 3px, var(--dot-1) 3px 4px);
+        box-shadow: inset 0 0 0 1px var(--fg);
+      }
+
+      .bar-passed {
+        background: var(--dot-1);
+      }
+
+      .bar-next {
+        border: 1px dashed var(--dot-2);
+        border-bottom: none;
+      }
+
+      /* when the next landmark is way too tall to fit, fade it out at the top */
+      .bar-next.overflow {
+        border-top: none;
+        border-radius: 0;
+        -webkit-mask-image: linear-gradient(to top, #000 60%, transparent);
+        mask-image: linear-gradient(to top, #000 60%, transparent);
+      }
+
+      /* the slider: a thin track that fills in as you fold */
+      .slider {
+        --fill: 0%;
+        -webkit-appearance: none;
+        appearance: none;
+        width: 100%;
+        height: 24px;
+        background: transparent;
+        cursor: pointer;
+      }
+
+      .slider::-webkit-slider-runnable-track {
+        height: 4px;
+        border-radius: 999px;
+        background: linear-gradient(to right, var(--fg) var(--fill), var(--dot-1) var(--fill));
+      }
+
+      .slider::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        width: 22px;
+        height: 22px;
+        margin-top: -9px;
+        border-radius: 999px;
+        background: var(--fg);
+        border: 5px solid var(--bg);
+        box-shadow: 0 0 0 1px var(--fg);
+        transition: scale 0.2s ease;
+      }
+
+      .slider:active::-webkit-slider-thumb {
+        scale: 1.12;
+      }
+
+      /* firefox does the fill for us with ::-moz-range-progress */
+      .slider::-moz-range-track {
+        height: 4px;
+        border-radius: 999px;
+        background: var(--dot-1);
+      }
+
+      .slider::-moz-range-progress {
+        height: 4px;
+        border-radius: 999px;
+        background: var(--fg);
+      }
+
+      .slider::-moz-range-thumb {
+        width: 12px;
+        height: 12px;
+        border-radius: 999px;
+        background: var(--fg);
+        border: 5px solid var(--bg);
+        box-shadow: 0 0 0 1px var(--fg);
+      }
+
+      .slider:focus-visible {
+        outline: 2px solid var(--fg);
+        outline-offset: 4px;
+        border-radius: 999px;
+      }
+
+      .status {
+        min-height: 1.625em;
+      }
+
+      .result {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 24px;
+      }
+
+      .result .text-button {
+        margin-top: 8px;
+      }
+
+      /* ---------- Lists and text below ---------- */
+
+      .rows {
+        gap: 4px;
+      }
+
+      .rows .section-title {
+        padding-bottom: 6px;
+      }
+
+      .row {
+        display: flex;
+        align-items: baseline;
+        gap: 16px;
+        padding: 6px 0;
+      }
+
+      .row-main {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .mono {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        line-height: 16px;
+        color: var(--muted);
+        white-space: nowrap;
+      }
+
+      .milestone {
+        color: var(--muted);
+        transition: color 0.2s ease;
+      }
+
+      .milestone.done,
+      .milestone.done .folds {
+        color: var(--fg);
+      }
+
+      .milestone .folds {
+        min-width: 64px;
+        text-align: right;
+      }
+
+      .note::before {
+        content: "—";
+        color: var(--muted);
+        margin-right: 10px;
+      }
+
+      .prose {
+        max-width: 672px;
+        padding: 6px 0;
+      }
+
+      footer {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 8px 24px;
+        border-top: 1px solid var(--divider);
+        padding-top: 16px;
+        font-size: 13px;
+      }
+
+      footer a {
+        transition: opacity 0.15s ease;
+      }
+
+      footer a:hover {
+        opacity: 0.6;
+      }
+
+      /* ---------- Smaller screens ---------- */
+
+      @media (max-width: 767px) {
+        .page {
+          padding: 80px 16px 64px;
+        }
+
+        h1 {
+          font-size: 20px;
+        }
+
+        .guess,
+        .stage-card,
+        .result {
+          padding: 18px;
+        }
+
+        .big-line {
+          font-size: 20px;
+        }
+
+        .stat {
+          gap: 16px;
+          padding: 16px;
+        }
+
+        .stat-value {
+          font-size: 22px;
+        }
+
+        .bar {
+          width: 52px;
+        }
+
+        .col-label {
+          font-size: 12px;
+        }
+      }
+
+      @media (max-width: 639px) {
+        .stats {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 479px) {
+        .guess-row {
+          flex-direction: column;
+        }
+
+        .guess-input {
+          flex: none;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .bar,
+        .milestone {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch theme">
+      <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></svg>
+      <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2m-7.07-17.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" /></svg>
+    </button>
+
+    <main class="page">
+      <section class="intro">
+        <a class="back" href="https://sarthakgupta.dev/exp">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7" /><path d="M19 12H5" /></svg>
+          Experiments
+        </a>
+        <h1>Paper to the Moon</h1>
+        <p class="lead">
+          A sheet of paper is about 0.1 mm thick, and every fold doubles it. Guess how many folds it
+          takes to reach the Moon, 384,400 km away, then fold your way there.
+        </p>
+      </section>
+
+      <!-- Step 1: make a guess before seeing anything -->
+      <form class="card guess" id="guessForm">
+        <h2 class="section-title">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 18V5" /><path d="M15 13a4.17 4.17 0 01-3-4 4.17 4.17 0 01-3 4" /><path d="M17.707 6.294A3 3 0 1012 5a3 3 0 10-5.707 1.294" /><path d="M17.996 5.125a4 4 0 012.526 5.77" /><path d="M18 18a4 4 0 002-7.465" /><path d="M19.967 17.482a4 4 0 11-7.967.517 4 4 0 11-7.967-.517" /><path d="M6 18a4 4 0 01-2-7.465" /><path d="M6.004 5.125a4 4 0 00-2.526 5.77" /></svg>
+          First, a guess
+        </h2>
+        <p class="big-line">How many folds to reach the Moon?</p>
+        <div class="guess-row">
+          <input
+            class="guess-input"
+            id="guessInput"
+            type="number"
+            inputmode="numeric"
+            min="0"
+            step="1"
+            placeholder="e.g. 1000"
+            aria-label="Your guess, in folds"
+          />
+          <button class="guess-button" id="guessButton" type="submit" disabled>Lock it in</button>
+        </div>
+        <div class="guess-foot">
+          <span class="muted">No calculators. Just your gut.</span>
+          <button class="text-button" id="skipButton" type="button">Skip</button>
+        </div>
+      </form>
+
+      <!-- Step 2: the slider and the picture (hidden until you guess) -->
+      <div class="play" id="play" hidden>
+        <div class="stats">
+          <div class="card stat">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7z" /><path d="m2 17 10 5 10-5" /><path d="m2 12 10 5 10-5" /></svg>
+            <span class="stat-text">
+              <span class="stat-value" id="foldsValue">0</span>
+              <span class="stat-label">folds</span>
+            </span>
+          </div>
+          <div class="card stat">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5" /><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09" /><path d="M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z" /><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05" /></svg>
+            <span class="stat-text">
+              <span class="stat-value" id="thicknessValue">0.1 mm</span>
+              <span class="stat-label">thick</span>
+            </span>
+          </div>
+          <div class="card stat">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="14" height="14" rx="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg>
+            <span class="stat-text">
+              <span class="stat-value" id="sheetsValue">1</span>
+              <span class="stat-label" id="sheetsLabel">sheet</span>
+            </span>
+          </div>
+          <div class="card stat">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M2 12h20" /><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" /></svg>
+            <span class="stat-text">
+              <span class="stat-value" id="leftValue">7</span>
+              <span class="stat-label" id="leftLabel">more to a phone</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="card stage-card">
+          <div class="stage">
+            <span class="scale-note" id="scaleNote"></span>
+
+            <div class="col">
+              <span class="col-label">
+                <span id="passedName"></span>
+                <span class="col-size" id="passedSize"></span>
+              </span>
+              <div class="bar bar-passed" id="passedBar"></div>
+            </div>
+
+            <div class="col">
+              <span class="col-label strong">
+                Your paper
+                <span class="col-size" id="paperSize"></span>
+              </span>
+              <div class="bar bar-paper" id="paperBar"></div>
+            </div>
+
+            <div class="col" id="nextCol">
+              <span class="col-label">
+                <span id="nextName"></span>
+                <span class="col-size" id="nextSize"></span>
+              </span>
+              <div class="bar bar-next" id="nextBar"></div>
+            </div>
+          </div>
+
+          <input class="slider" id="slider" type="range" min="0" max="51" value="0" aria-label="Number of folds" />
+          <p class="status" id="status" aria-live="polite"></p>
+        </div>
+
+        <!-- shows up once you hit 42 folds -->
+        <div class="card result" id="result" hidden>
+          <h2 class="section-title">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z" /></svg>
+            You reached the Moon
+          </h2>
+          <p class="big-line">It takes just 42 folds.</p>
+          <p class="muted" id="guessVerdict"></p>
+          <button class="text-button" id="restartButton" type="button">Start over</button>
+        </div>
+      </div>
+
+      <section class="rows">
+        <h2 class="section-title">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2" /><path d="M6.453 15h11.094" /><path d="M8.5 2h7" /></svg>
+          Milestones
+        </h2>
+        <div id="milestones"></div>
+      </section>
+
+      <section class="rows">
+        <h2 class="section-title">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" /></svg>
+          Why so few?
+        </h2>
+        <p class="prose">
+          Every fold doubles the stack. Ten folds is 1,024 sheets, twenty is over a million, and
+          forty-two is 4.4 trillion sheets: about 440,000 km of paper.
+        </p>
+        <p class="prose">
+          We're used to things that grow by adding. Doubling grows by multiplying, so it feels slow
+          for a while and then suddenly leaves the planet. In real life the record is 12 folds, set
+          by Britney Gallivan in 2002 with a very long strip of paper.
+        </p>
+      </section>
+
+      <section class="rows">
+        <h2 class="section-title">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 18 6-6-6-6" /><path d="m8 6-6 6 6 6" /></svg>
+          How it works
+        </h2>
+        <div class="row note">The stack after n folds is 0.1 mm × 2ⁿ thick, so every fold doubles it.</div>
+        <div class="row note">
+          The view is scaled to the next landmark, but never more than 8× the stack, so your paper
+          stays visible even when the next stop is millions of kilometres away.
+        </div>
+        <div class="row note">
+          Heights used: Qutub Minar 73 m, Burj Khalifa 828 m, Mount Everest 8,849 m, the edge of
+          space 100 km, the ISS about 408 km up, the Moon 384,400 km and the Sun 150 million km
+          away.
+        </div>
+      </section>
+
+      <footer>
+        <span class="muted">© 2026 Sarthak Gupta</span>
+        <a href="https://sarthakgupta.dev">sarthakgupta.dev</a>
+      </footer>
+    </main>
+
+    <script>
+      // ---------- Numbers ----------
+
+      const SHEET_MM = 0.1; // one sheet of printer paper
+      const MOON_FOLDS = 42;
+      const STAGE_PX = 240; // tallest a bar can be
+      const MAX_ZOOM = 8; // never zoom out more than 8x the stack, or the paper turns into a hairline
+
+      const MM_PER_KM = 1_000_000;
+      const MM_PER_LIGHT_YEAR = 9.461e18;
+      const MM_OBSERVABLE_UNIVERSE = 8.8e29; // roughly 93 billion light-years across
+
+      // Everything the stack can grow past, smallest first.
+      // "inline" is how the name reads in the middle of a sentence.
+      const landmarks = [
+        { name: "A phone", inline: "a phone", mm: 8 },
+        { name: "Your hand", inline: "your hand", mm: 180 },
+        { name: "You", inline: "you", mm: 1_700 },
+        { name: "Qutub Minar", inline: "Qutub Minar", mm: 73_000 },
+        { name: "Burj Khalifa", inline: "Burj Khalifa", mm: 828_000 },
+        { name: "Mount Everest", inline: "Mount Everest", mm: 8_849_000 },
+        { name: "Edge of space", inline: "the edge of space", mm: 100 * MM_PER_KM },
+        { name: "The ISS", inline: "the ISS", mm: 408 * MM_PER_KM },
+        { name: "The Moon", inline: "the Moon", mm: 384_400 * MM_PER_KM },
+        { name: "The Sun", inline: "the Sun", mm: 150_000_000 * MM_PER_KM },
+      ];
+
+      // stands in as the "passed" landmark before you've passed anything
+      const sheet = { name: "One sheet", inline: "one sheet", mm: SHEET_MM };
+
+      const thicknessAt = (folds) => SHEET_MM * Math.pow(2, folds);
+
+      // smallest number of folds that gets the stack to at least this tall
+      const foldsToReach = (mm) => Math.ceil(Math.log2(mm / SHEET_MM));
+
+      // ---------- Formatting ----------
+
+      // 67108864 -> "67.1 million"
+      function count(n) {
+        const words = [
+          [1e15, "quadrillion"],
+          [1e12, "trillion"],
+          [1e9, "billion"],
+          [1e6, "million"],
+        ];
+        for (const [size, word] of words) {
+          if (n >= size) {
+            return (n / size).toLocaleString("en-US", { maximumFractionDigits: 1 }) + " " + word;
+          }
+        }
+        return Math.round(n).toLocaleString("en-US");
+      }
+
+      // picks a sensible unit: mm, cm, m, km, then light-years
+      function distance(mm) {
+        if (mm < 10) return mm.toFixed(1) + " mm";
+        if (mm < 1_000) return (mm / 10).toFixed(1) + " cm";
+        if (mm < MM_PER_KM) return Math.round(mm / 1_000).toLocaleString("en-US") + " m";
+        if (mm < MM_PER_LIGHT_YEAR / 10) return count(mm / MM_PER_KM) + " km";
+        return count(mm / MM_PER_LIGHT_YEAR) + " light-years";
+      }
+
+      // what to say about your guess once you reach the Moon
+      function guessVerdict(guess) {
+        if (guess === MOON_FOLDS) return "You guessed 42. Exactly right.";
+
+        const folds = guess.toLocaleString("en-US");
+        if (guess < MOON_FOLDS) {
+          const short = MOON_FOLDS - guess;
+          return "You guessed " + folds + ". That stack would stop at " + distance(thicknessAt(guess)) + ", " + short + " folds short.";
+        }
+
+        // most people guess way too high, so show them how ridiculous that stack would be
+        const mm = thicknessAt(guess);
+        const size = mm > MM_OBSERVABLE_UNIVERSE ? "wider than the observable universe" : distance(mm);
+        return "You guessed " + folds + ". That many folds would make a stack " + size + ".";
+      }
+
+      // ---------- Page elements ----------
+
+      const $ = (id) => document.getElementById(id);
+
+      const guessForm = $("guessForm");
+      const guessInput = $("guessInput");
+      const guessButton = $("guessButton");
+      const play = $("play");
+      const slider = $("slider");
+
+      // milestone rows are built once, then render() just toggles "done" on them
+      const milestoneRows = landmarks.map((landmark) => {
+        const row = document.createElement("div");
+        row.className = "row milestone";
+        row.innerHTML = '<span class="row-main"></span><span class="mono"></span><span class="mono folds">?</span>';
+        row.children[0].textContent = landmark.name;
+        row.children[1].textContent = distance(landmark.mm);
+        $("milestones").appendChild(row);
+        return row;
+      });
+
+      let guess = null; // stays null if you skip
+
+      // ---------- Drawing ----------
+
+      function render() {
+        const folds = Number(slider.value);
+        const mm = thicknessAt(folds);
+
+        // the last landmark we're at or above, and the first one still above us
+        const passed = landmarks.findLast((l) => mm >= l.mm) || sheet;
+        const next = landmarks.find((l) => mm < l.mm) || null;
+
+        // The view is as tall as the next landmark, capped at MAX_ZOOM times the stack.
+        // Without the cap, right after the Moon the Sun is 341x taller and the paper vanishes.
+        const top = next ? Math.max(mm, Math.min(next.mm, mm * MAX_ZOOM)) : mm;
+        const px = (value) => Math.max(2, Math.min(STAGE_PX, (value / top) * STAGE_PX)) + "px";
+        const nextOverflows = next !== null && next.mm > top;
+
+        // stat cards
+        $("foldsValue").textContent = folds;
+        $("thicknessValue").textContent = distance(mm);
+        $("sheetsValue").textContent = count(Math.pow(2, folds));
+        $("sheetsLabel").textContent = folds === 0 ? "sheet" : "sheets";
+        $("leftValue").textContent = next ? foldsToReach(next.mm) - folds : "—";
+        $("leftLabel").textContent = next ? "more to " + next.inline : "nothing left";
+
+        // the three bars
+        $("scaleNote").textContent = "view: " + distance(top) + " tall";
+
+        $("passedName").textContent = passed.name;
+        $("passedSize").textContent = distance(passed.mm);
+        $("passedBar").style.height = px(passed.mm);
+
+        $("paperSize").textContent = distance(mm);
+        $("paperBar").style.height = px(mm);
+
+        $("nextCol").style.visibility = next ? "visible" : "hidden";
+        if (next) {
+          $("nextName").textContent = (nextOverflows ? "↑ " : "") + next.name;
+          $("nextSize").textContent = distance(next.mm);
+          $("nextBar").style.height = px(next.mm);
+          $("nextBar").classList.toggle("overflow", nextOverflows);
+        }
+
+        // slider fill, plus a readable value for screen readers
+        slider.style.setProperty("--fill", (folds / Number(slider.max)) * 100 + "%");
+        slider.setAttribute("aria-valuetext", folds + " folds, " + distance(mm) + " thick");
+
+        // one line about where you are
+        let status;
+        if (next === null) {
+          status = "Past the Sun. That's 51 folds of printer paper.";
+        } else if (nextOverflows) {
+          status = next.name + " is still " + count(next.mm / mm) + "× taller. Keep folding.";
+        } else if (passed === sheet) {
+          status = "Still thinner than " + next.inline + ".";
+        } else {
+          status = "Taller than " + passed.inline + ". Next up: " + next.inline + ".";
+        }
+        $("status").textContent = status;
+
+        // milestones only show their fold count once you get there, so they don't spoil it
+        landmarks.forEach((landmark, i) => {
+          const at = foldsToReach(landmark.mm);
+          const done = folds >= at;
+          milestoneRows[i].classList.toggle("done", done);
+          milestoneRows[i].children[2].textContent = done ? at + " folds" : "?";
+        });
+
+        // the big reveal
+        const reachedMoon = folds >= MOON_FOLDS;
+        $("result").hidden = !reachedMoon;
+        $("guessVerdict").hidden = guess === null;
+        if (reachedMoon && guess !== null) {
+          $("guessVerdict").textContent = guessVerdict(guess);
+        }
+      }
+
+      // ---------- Switching between the two steps ----------
+
+      function startFolding() {
+        guessForm.hidden = true;
+        play.hidden = false;
+        render();
+        slider.focus();
+      }
+
+      guessInput.addEventListener("input", () => {
+        guessButton.disabled = guessInput.value.trim() === "";
+      });
+
+      guessForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const value = Math.floor(Number(guessInput.value));
+        if (!Number.isFinite(value) || value < 0) return;
+        guess = value;
+        startFolding();
+      });
+
+      $("skipButton").addEventListener("click", startFolding);
+
+      $("restartButton").addEventListener("click", () => {
+        guess = null;
+        guessInput.value = "";
+        guessButton.disabled = true;
+        slider.value = 0;
+        play.hidden = true;
+        guessForm.hidden = false;
+        guessInput.focus();
+      });
+
+      slider.addEventListener("input", render);
+
+      // ---------- Theme toggle ----------
+
+      $("themeToggle").addEventListener("click", () => {
+        const root = document.documentElement;
+        const nextTheme = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        root.setAttribute("data-theme", nextTheme);
+        try {
+          localStorage.setItem("theme", nextTheme);
+        } catch (e) {
+          // private mode etc. The switch still works for this visit.
+        }
+      });
+    </script>
+  </body>
+</html>
